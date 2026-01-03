@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Chúc mừng sinh nhật anh /-heart </title>
+<style>
+body{
+    margin:0;
+    background:#0b0b0b;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+}
+canvas{display:block;}
+
+#startScreen{
+    position:fixed;
+    inset:0;
+    background:#0b0b0b;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:26px;
+    z-index:10;
+    cursor:pointer;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<div id="startScreen">
+     Bấm dô màn hình đi🌚  
+</div>
+
+<!-- 🎧 VOICE GIỌNG CỦA BẠN -->
+<audio id="voice" preload="auto" playsinline>
+    <source src="voice-sinh-nhat.m4a" type="audio/mp4">
+</audio>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let time = 0;
+let started = false;
+const particles = [];
+
+function Particle(tx, ty, color){
+    this.x = Math.random()*canvas.width;
+    this.y = Math.random()*canvas.height;
+    this.tx = tx;
+    this.ty = ty;
+    this.color = color;
+}
+Particle.prototype.update = function(){
+    if(time < 120){
+        this.x += Math.random()*2 - 1;
+        this.y += Math.random()*2 - 1;
+    }else{
+        this.x += (this.tx - this.x) * 0.06;
+        this.y += (this.ty - this.y) * 0.06;
+    }
+};
+Particle.prototype.draw = function(){
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+};
+
+/* 💖 TRÁI TIM */
+for(let t=0;t<Math.PI*2;t+=0.05){
+    let x = 16*Math.pow(Math.sin(t),3);
+    let y = -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    particles.push(
+        new Particle(
+            canvas.width/2 + x*10,
+            canvas.height/2 - 220 + y*10,
+            "#ff6b81"
+        )
+    );
+}
+
+/* 🎂 BÁNH KEM */
+const cakeY = canvas.height*0.72;
+
+for(let i=0;i<650;i++){
+    particles.push(
+        new Particle(
+            canvas.width/2 - 180 + Math.random()*360,
+            cakeY - Math.random()*110,
+            "#f3c892"
+        )
+    );
+}
+
+for(let i=0;i<300;i++){
+    particles.push(
+        new Particle(
+            canvas.width/2 - 180 + Math.random()*360,
+            cakeY - 110 - Math.random()*35,
+            "#fff1dc"
+        )
+    );
+}
+
+for(let i=0;i<5;i++){
+    let cx = canvas.width/2 - 80 + i*40;
+    for(let j=0;j<45;j++){
+        particles.push(
+            new Particle(cx, cakeY-150-j, "#ff6b6b")
+        );
+    }
+    particles.push(
+        new Particle(cx, cakeY-160, "#ffd93d")
+    );
+}
+
+/* 📝 CHỮ */
+function drawText(){
+    if(time < 180) return;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 42px Arial";
+    ctx.fillText("CHÚC MỪNG SINH NHẬT ANH 💖", canvas.width/2, 90);
+    ctx.font = "26px Arial";
+    ctx.fillText("Mong anh tuổi 22 rực rỡ luôn vui và hạnh phúc, yêu anh nhiều lắm lắm 💖   ", canvas.width/2, 135);
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+        p.update();
+        p.draw();
+    });
+    drawText();
+    time++;
+    requestAnimationFrame(animate);
+}
+
+const startScreen = document.getElementById("startScreen");
+const voice = document.getElementById("voice");
+
+startScreen.onclick = () => {
+    if(started) return;
+    started = true;
+
+    startScreen.style.display = "none";
+    voice.currentTime = 0;
+    voice.muted = false;
+    voice.play().catch(err => console.log(err));
+
+    animate();
+};
+
+onresize = () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+};
+</script>
+</body>
+</html>
